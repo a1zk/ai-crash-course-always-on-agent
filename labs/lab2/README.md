@@ -146,7 +146,37 @@ Normal  Pulled  Successfully pulled image "ghcr.io/agent-substrate/substrate/ate
 
 Проблему з образом вирішено. Подальший `CrashLoopBackOff` очікуваний: у спрощеному маніфесті немає конфігурації повної інсталяції substrate (`--dns-egress-policy`, CRD тощо). Повну інсталяцію розгортаємо в лабі 4 (abox).
 
-## 7. Скріншоти
+## 7. Reflection: 504/503 і як виправлено
+
+Симптом у UI: `orbstack: 3 critical open — no summary · last error: reflection model gemini-3.8-flash: Error 504 ... DEADLINE_EXCEEDED`.
+
+Розбір логів (`component=reflection`):
+- один хід моделі тривав 30–73 с при промпті ~23 тис. токенів. Більша частина промпту — це схеми інструментів: GitHub MCP давав 27 інструментів;
+- модель сама досліджувала кластер (`k8s_pods_log`, `k8s_resources_get`, ...) і робила багато ходів, тож 5-хвилинний бюджет проходу (`--reflection-timeout`) вичерпувався;
+- після цього `gemini-3.8-flash` через перевантаження на боці Google почав відповідати `503 high demand` (а часом й зовсім не відповідав >60 с).
+
+Виправлення (усе прапорцями в [`scripts/run-hw.sh`](../../scripts/run-hw.sh)):
+
+| Прапорець | Навіщо |
+|---|---|
+| `--mcp-allow-tools='github=list_releases,get_latest_release,get_release_by_tag,list_tags,get_tag,get_file_contents,search_code,search_repositories,list_commits'` | 27 → 9 GitHub-інструментів, промпт ~23k → ~15k токенів (заразом і менше прав у моделі) |
+| `--reflection-timeout=10m --reflection-call-timeout=3m` | більше часу на прохід, в якому модель робить багато ходів |
+| `--reflection-model=gemini-3-flash-preview` (змінна `REFLECTION_MODEL`) | модель з нижчою затримкою (хід 2–4 с замість 30–70 с), яка не перевантажена |
+
+Результат: прохід за 12 с, запис у пам'ять x-ray і стан у банері:
+
+```
+INF reflection memory saved key=ate-controller-broken-rollout kind=pattern verified=true
+INF reflection pass done duration_ms=11995 memory_written=1 model=gemini-3-flash-preview
+    summary="The workspace is in a critical state due to the tier-1 ate-controller service having two open
+    critical issues (iss-1, iss-2). A rollout appears to be failing, with version v0.4.1 failing to pull
+    and an older version crash-looping."
+WRN decision model=models/gemini-decision-1 verdict=critical probability=0.777 service=ate-controller
+```
+
+У дебаг-логах лишається `decision context partial: skills map "skills" is not registered`: у локальному x-ray немає map зі скілами. На рішення це не впливає.
+
+## 8. Скріншоти
 
 | | |
 |---|---|

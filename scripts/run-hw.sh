@@ -74,6 +74,8 @@ EOF
     --mcp-server=k8s=http://127.0.0.1:8085/mcp \
     --mcp-server='github=cmd:docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server stdio --read-only' \
     --github-allow-owners=triageagent-dev,agent-substrate \
+    --mcp-allow-tools='github=list_releases,get_latest_release,get_release_by_tag,list_tags,get_tag,get_file_contents,search_code,search_repositories,list_commits' \
+    --reflection-timeout=10m --reflection-call-timeout=3m --reflection-model="${REFLECTION_MODEL:-gemini-3-flash-preview}" \
     --log-format console --log-level debug > .local/alwayson.log 2>&1 &
   sleep 3
   echo "UI: http://localhost:$PORT/   logs: tail -f .local/alwayson.log"
