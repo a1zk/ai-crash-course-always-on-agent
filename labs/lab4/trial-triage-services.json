@@ -1,0 +1,395 @@
+[
+ {
+  "name": "agentgateway",
+  "kind": "service",
+  "text": "agentgateway control plane: AI-aware, MCP-aware Gateway API implementation. Namespace agentgateway-system.",
+  "attrs": {
+   "namespace": "agentgateway-system",
+   "team": "platform",
+   "domain": "networking",
+   "tier": "1",
+   "blast_radius": "0.7"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kube-dns"
+   }
+  ]
+ },
+ {
+  "name": "agentgateway-external",
+  "kind": "service",
+  "text": "agentgateway data plane for external traffic (LoadBalancer): routes to kagent UI and x-ray (xray.localtest.me). Namespace agentgateway-system.",
+  "attrs": {
+   "namespace": "agentgateway-system",
+   "team": "platform",
+   "domain": "networking",
+   "tier": "1",
+   "blast_radius": "0.8"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kagent-ui"
+   },
+   {
+    "rel": "calls",
+    "to": "xray"
+   }
+  ]
+ },
+ {
+  "name": "ate-api-server",
+  "kind": "service",
+  "text": "Agent Substrate API server: front door for sandboxes and actors. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "agent-runtime",
+   "tier": "1",
+   "blast_radius": "0.85"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ate-controller"
+   },
+   {
+    "rel": "calls",
+    "to": "ate-idp-server"
+   },
+   {
+    "rel": "calls",
+    "to": "rustfs"
+   }
+  ]
+ },
+ {
+  "name": "ate-controller",
+  "kind": "service",
+  "text": "Agent Substrate controller (atecontroller): reconciles sandboxes, worker pools, harnesses. Image ghcr.io/.../substrate/atecontroller. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "agent-runtime",
+   "tier": "1",
+   "blast_radius": "0.75"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   },
+   {
+    "rel": "calls",
+    "to": "kube-dns"
+   }
+  ]
+ },
+ {
+  "name": "ate-idp-server",
+  "kind": "service",
+  "text": "Agent Substrate identity provider: issues workload identities to actors. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "identity",
+   "tier": "2",
+   "blast_radius": "0.5"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "podcertificate-controller"
+   }
+  ]
+ },
+ {
+  "name": "atelet",
+  "kind": "service",
+  "text": "Agent Substrate node agent DaemonSet: runs gVisor sandboxes, snapshots idle agents. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "agent-runtime",
+   "tier": "1",
+   "blast_radius": "0.7"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   },
+   {
+    "rel": "calls",
+    "to": "rustfs"
+   }
+  ]
+ },
+ {
+  "name": "atenet-egress",
+  "kind": "service",
+  "text": "Agent Substrate egress proxy: sandbox egress policy and MITM CA. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "networking",
+   "tier": "2",
+   "blast_radius": "0.5"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kube-dns"
+   }
+  ]
+ },
+ {
+  "name": "atenet-router",
+  "kind": "service",
+  "text": "Agent Substrate router: actor-to-actor and ingress traffic. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "networking",
+   "tier": "2",
+   "blast_radius": "0.5"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   }
+  ]
+ },
+ {
+  "name": "k8s-credential-provider",
+  "kind": "service",
+  "text": "Kubernetes credential provider for Agent Substrate actors. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "identity",
+   "tier": "2",
+   "blast_radius": "0.3"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   }
+  ]
+ },
+ {
+  "name": "rustfs",
+  "kind": "service",
+  "text": "RustFS S3-compatible object store for agent snapshots. Namespace ate-system.",
+  "attrs": {
+   "namespace": "ate-system",
+   "team": "platform",
+   "domain": "storage",
+   "tier": "2",
+   "blast_radius": "0.6"
+  },
+  "links": []
+ },
+ {
+  "name": "ax-server",
+  "kind": "service",
+  "text": "AX server: runs tasks in their own sandboxes on Agent Substrate; backend of AX Studio. Namespace ax-system.",
+  "attrs": {
+   "namespace": "ax-system",
+   "team": "platform",
+   "domain": "agent-runtime",
+   "tier": "2",
+   "blast_radius": "0.5"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ax-postgres"
+   },
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   }
+  ]
+ },
+ {
+  "name": "ax-postgres",
+  "kind": "service",
+  "text": "PostgreSQL for AX server state. Namespace ax-system.",
+  "attrs": {
+   "namespace": "ax-system",
+   "team": "platform",
+   "domain": "storage",
+   "tier": "2",
+   "blast_radius": "0.5"
+  },
+  "links": []
+ },
+ {
+  "name": "ax-pool",
+  "kind": "service",
+  "text": "AX worker pool: sandboxes for AX tasks. Namespace default.",
+  "attrs": {
+   "namespace": "default",
+   "team": "platform",
+   "domain": "agent-runtime",
+   "tier": "3",
+   "blast_radius": "0.3"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "ax-server"
+   }
+  ]
+ },
+ {
+  "name": "kagent-controller",
+  "kind": "service",
+  "text": "kagent controller: Kubernetes-native agent framework; every agent runs on Agent Substrate. Namespace kagent.",
+  "attrs": {
+   "namespace": "kagent",
+   "team": "agents",
+   "domain": "agent-runtime",
+   "tier": "1",
+   "blast_radius": "0.7"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kagent-postgresql"
+   },
+   {
+    "rel": "calls",
+    "to": "ate-api-server"
+   },
+   {
+    "rel": "calls",
+    "to": "kagent-tools"
+   }
+  ]
+ },
+ {
+  "name": "kagent-default",
+  "kind": "service",
+  "text": "kagent default agent worker pool. Namespace kagent.",
+  "attrs": {
+   "namespace": "kagent",
+   "team": "agents",
+   "domain": "agent-runtime",
+   "tier": "2",
+   "blast_radius": "0.4"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kagent-controller"
+   }
+  ]
+ },
+ {
+  "name": "kagent-postgresql",
+  "kind": "service",
+  "text": "PostgreSQL for kagent sessions and state. Namespace kagent.",
+  "attrs": {
+   "namespace": "kagent",
+   "team": "agents",
+   "domain": "storage",
+   "tier": "2",
+   "blast_radius": "0.6"
+  },
+  "links": []
+ },
+ {
+  "name": "kagent-tools",
+  "kind": "service",
+  "text": "kagent tool server (k8s, helm, prometheus tools over MCP). Namespace kagent.",
+  "attrs": {
+   "namespace": "kagent",
+   "team": "agents",
+   "domain": "tools",
+   "tier": "2",
+   "blast_radius": "0.4"
+  },
+  "links": []
+ },
+ {
+  "name": "kagent-ui",
+  "kind": "service",
+  "text": "kagent web UI. Namespace kagent.",
+  "attrs": {
+   "namespace": "kagent",
+   "team": "agents",
+   "domain": "ui",
+   "tier": "3",
+   "blast_radius": "0.2"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "kagent-controller"
+   }
+  ]
+ },
+ {
+  "name": "podcertificate-controller",
+  "kind": "service",
+  "text": "PodCertificateRequest signer: pod identity certificates for Agent Substrate. Namespace podcertificate-controller-system.",
+  "attrs": {
+   "namespace": "podcertificate-controller-system",
+   "team": "platform",
+   "domain": "identity",
+   "tier": "1",
+   "blast_radius": "0.8"
+  },
+  "links": []
+ },
+ {
+  "name": "xray",
+  "kind": "service",
+  "text": "x-ray typed agent memory (MemoryCells, recall, MCP) in token mode with a nomic embedding sidecar. Namespace xray.",
+  "attrs": {
+   "namespace": "xray",
+   "team": "platform",
+   "domain": "memory",
+   "tier": "1",
+   "blast_radius": "0.6"
+  },
+  "links": []
+ },
+ {
+  "name": "alwayson",
+  "kind": "service",
+  "text": "alwayson always-on Kubernetes Events agent (Gemini, x-ray memory, k8s/gh MCP). Namespace alwayson.",
+  "attrs": {
+   "namespace": "alwayson",
+   "team": "platform",
+   "domain": "agents",
+   "tier": "3",
+   "blast_radius": "0.2"
+  },
+  "links": [
+   {
+    "rel": "calls",
+    "to": "xray"
+   }
+  ]
+ },
+ {
+  "name": "kube-dns",
+  "kind": "service",
+  "text": "CoreDNS cluster DNS. Namespace kube-system.",
+  "attrs": {
+   "namespace": "kube-system",
+   "team": "platform",
+   "domain": "networking",
+   "tier": "0",
+   "blast_radius": "0.9"
+  },
+  "links": []
+ }
+]

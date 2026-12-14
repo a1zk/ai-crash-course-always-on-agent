@@ -1,0 +1,51 @@
+# Lab 4: abox's alwayson image (den-vasyliev/abox feat/ax-studio, alwayson/image),
+# built from this fork (--github-allow-owners) and carrying the seed prompts.
+#
+# alwayson for abox (standalone Deployment and Agent Substrate actor): the
+# alwayson binary plus the two stdio MCP servers it starts, as it does on a
+# laptop: github-mcp-server and kubernetes-mcp-server (--mcp-server=<name>=cmd:...).
+# The alwayson source comes in as the named build context "alwayson"
+# (make alwayson-publish: the public repository by default).
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+ARG TARGETOS TARGETARCH
+WORKDIR /src
+COPY --from=alwayson go.mod go.sum ./
+RUN go mod download
+COPY --from=alwayson . .
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags="-s -w" -o /alwayson ./cmd/alwayson
+
+# The ax CLI: the chart uses it to start alwayson as an AX Task.
+FROM build AS ax
+RUN case "$TARGETARCH" in \
+      amd64) sum=9ec0357239ee49ec2ec471dce853983acc8ce2b73c862693b6689f1e6dd88839 ;; \
+      arm64) sum=5d8483e4ce7823706346e87ce93948238ab8d98ddc01b3593c79c1d9b362a5a6 ;; \
+      *) exit 1 ;; esac \
+ && wget -q -O /tmp/ax.tgz "https://github.com/google/ax/releases/download/v0.4.0-rc.2/ax_linux_${TARGETARCH}.tar.gz" \
+ && echo "$sum  /tmp/ax.tgz" | sha256sum -c - && tar -xzf /tmp/ax.tgz -C / ax
+
+FROM ghcr.io/github/github-mcp-server:v2.3.0 AS github
+FROM quay.io/containers/kubernetes_mcp_server:v0.1.3 AS kubernetes
+
+# busybox: the entrypoint is a shell script (kubeconfig for the actor).
+FROM busybox:1.37-musl
+COPY --from=build /alwayson /usr/local/bin/alwayson
+# busybox has no CA bundle: without it every HTTPS call (Gemini Decisions API,
+# GitHub) fails with x509: certificate signed by unknown authority
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=ax /ax /usr/local/bin/ax
+COPY --from=github /server/github-mcp-server /usr/local/bin/github-mcp-server
+COPY --from=kubernetes /app/kubernetes-mcp-server /usr/local/bin/kubernetes-mcp-server
+# create the directory first: COPY --chmod would create it with the file's
+# mode (0644, no x bit) and leave the config and prompts unreadable
+RUN mkdir -p -m 0755 /etc/alwayson
+COPY --chmod=0644 k8s-mcp.toml /etc/alwayson/k8s-mcp.toml
+# seed prompts for --reflection-prompt-seed / --chat-prompt-seed
+# one file per COPY: a multi-source COPY --chmod also sets the mode of the
+# target directory, and 0644 there makes /etc/alwayson unreadable
+COPY --from=alwayson --chmod=0644 docs/reflection-system-prompt.md /etc/alwayson/reflection-system-prompt.md
+COPY --from=alwayson --chmod=0644 docs/chat-system-prompt.md /etc/alwayson/chat-system-prompt.md
+# the mode of the checkout depends on the umask: set it here
+COPY --chmod=0755 entrypoint.sh /entrypoint.sh
+USER 65532:65532
+ENV HOME=/tmp
+ENTRYPOINT ["/entrypoint.sh"]
