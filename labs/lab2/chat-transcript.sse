@@ -1,0 +1,21 @@
+event: tool
+data: {"type":"tool","tool":"k8s_pods_list_in_namespace","args":{"namespace":"ate-system"}}
+
+event: tool
+data: {"type":"tool","tool":"k8s_pods_get","args":{"name":"ate-controller-65678f5ddf-llzzn","namespace":"ate-system"}}
+
+event: tool
+data: {"type":"tool","tool":"k8s_events_list","args":{"fieldSelector":"involvedObject.name=ate-controller-65678f5ddf-llzzn","namespace":"ate-system"}}
+
+event: tool
+data: {"type":"tool","tool":"github_list_releases","args":{"owner":"agent-substrate","repo":"substrate"}}
+
+event: tool
+data: {"type":"tool","tool":"github_list_tags","args":{"owner":"agent-substrate","repo":"substrate"}}
+
+event: text
+data: {"type":"text","text":"Pod `ate-controller-65678f5ddf-llzzn` у namespace `ate-system` не стартує через помилку **ErrImagePull**.\n\n### Причина збою (Kubernetes)\n*   **Статус:** `ErrImagePull` / `ImagePullBackOff`.\n*   **Поточний образ:** `ghcr.io/agent-substrate/substrate/atecontroller:v0.4.1`.\n*   **Деталі помилки:** Події (events) показують `Failed to pull image ...: manifest unknown`. Це означає, що версія **v0.4.1** не існує в реєстрі образів GHCR.\n\n### Перевірка репозиторію (GitHub)\nЯ перевірив релізи та теги в репозиторії `agent-substrate/substrate`:\n1.  **Релізи:** Останньою стабільною версією є **v1.0.1** (випущена 20 листопада 2026). Попередні стабільні версії включають `v1.0.0`, `v0.6.0`, `v0.5.0` та `v0.4.0`.\n2.  **Теги:** У списку тегів присутні `v0.4.0`, `v0.5.0`, `v0.6.0`, але тег **v0.4.1 відсутній**.\n3.  **Документація релізу:** У нотатках до стабільного релізу `v1.0.1` зазначено, що всі образи публікуються з відповідним тегом версії.\n\n### Рекомендація\nЗамість поточної некоректної версії слід встановити останню стабільну версію образу:\n**`ghcr.io/agent-substrate/substrate/atecontroller:v1.0.1`**\n\n**Як я це перевірив:**\n*   Через `k8s_pods_get` та `k8s_events_list` з'ясував, що поди намагаються завантажити неіснуючий тег `v0.4.1`.\n*   Через `github_list_releases` та `github_list_tags` підтвердив, що версії `v0.4.1` не існує в репозиторії, а актуальною стабільною є `v1.0.1`.","model":"gemini-3-flash-preview"}
+
+event: done
+data: {"type":"done","model":"gemini-3-flash-preview"}
+

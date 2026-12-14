@@ -1,0 +1,29 @@
+# Failure scenario for the homework: ate-controller from agent-substrate/substrate
+# (manifests/ate-install/ate-controller.yaml), simplified, pinned to the tag
+# from the task that the agent has to verify: v0.4.1.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: ate-system
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ate-controller
+  namespace: ate-system
+  labels: {app: ate-controller}
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: ate-controller}
+  template:
+    metadata:
+      labels: {app: ate-controller}
+    spec:
+      containers:
+        - name: ate-controller
+          image: ghcr.io/agent-substrate/substrate/atecontroller:v0.4.1
+          securityContext:
+            allowPrivilegeEscalation: false
+            runAsNonRoot: true
+            capabilities: {drop: [ALL]}
