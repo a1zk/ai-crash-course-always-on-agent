@@ -1,0 +1,11 @@
+$ kubectl api-resources --api-group=ate.dev / ax.io
+NAME                                SHORTNAMES        APIVERSION                             NAMESPACED   KIND
+csidriverconfigs                    csidriverconfig   ate.dev/v1                             false        CSIDriverConfig
+sandboxconfigs                      sandboxconfig     ate.dev/v1                             false        SandboxConfig
+workerpools                         workerpool        ate.dev/v1                             true         WorkerPool
+
+$ kubectl get workerpools,actors -A
+NAMESPACE   NAME             DESIRED   REPLICAS   READY   SANDBOXCONFIG    RESOLVED   AGE
+default     ax-pool          2         2          2       gvisor-default   True       41m
+kagent      kagent-default   1         1          1       gvisor-default   True       39m
+error: the server doesn't have a resource type "actors"

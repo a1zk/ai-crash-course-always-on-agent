@@ -5,7 +5,7 @@
 | Лабораторна | Що зроблено | Статус |
 |---|---|---|
 | [№2](labs/lab2/README.md) | alwayson на локальному OrbStack k8s, x-ray пам'ять + каталог сервісів, read-only k8s + GitHub MCP, фікс `--github-allow-owners`, агент знайшов коректний образ `atecontroller:v1.0.1` | ✅ |
-| №4 | abox: доступ агента до x-ray і k8s/gh MCP, AX / AX Studio, sample sandbox | ⏳ |
+| [№4](labs/lab4/README.md) | abox (Kind): x-ray token/tenant + каталог + Rosetta, gh через власний образ (`--github-allow-owners`, CA bundle), AX Studio, gVisor sample sandbox, suspend/resume | ✅ |
 | №5 | Демо Temporal workflow | ⏳ |
 
 ## Структура

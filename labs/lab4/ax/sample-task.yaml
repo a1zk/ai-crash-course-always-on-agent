@@ -1,0 +1,23 @@
+# Lab 4: AX sample sandbox. google/ax examples/simple.yaml, but:
+#  - the image in the example (gcr.io/ax-substrate/...) is private (DENIED for
+#    anonymous pulls), so this uses the public runner from the v0.4.0-rc.2
+#    release notes: ghcr.io/google/ax/ax-runner (meant for spec.profile.image);
+#  - the command prints where it runs and then stays up for 10 minutes, so the
+#    task can be inspected with `ax ssh`, suspended (snapshot) and resumed.
+#
+#   ax --context kind-abox apply -f sample-task.yaml
+#   ax --context kind-abox describe task sample-task
+#   ax --context kind-abox ssh sample-task -- ls -la /workspace
+apiVersion: ax.io/v1alpha1
+kind: Task
+metadata:
+  name: sample-task
+  atespace: default
+spec:
+  profile:
+    image: "ghcr.io/google/ax/ax-runner@sha256:0937ebe5ad2d8db6bb25e88ded44d2d65de1b1bd8f0a9a97c6bb3787407d9947"
+  commands: ["sh", "-c", "echo ENVIRONMENT=$ENVIRONMENT; uname -a; date > /workspace/started-at; i=0; while [ $i -lt 600 ]; do i=$((i+1)); echo $i > /workspace/counter; sleep 1; done"]
+  env:
+    - name: ENVIRONMENT
+      value: "lab4"
+  debug: true # guest services on, so `ax ssh` works

@@ -1,0 +1,45 @@
+$ ax resume task sample-task
+task.ax.io/sample-task resumed
+$ ax get tasks
+NAME          ATESPACE   STATE     ACTOR         AGE
+sample-task   default    Running   sample-task   2m
+alwayson      default    Running   alwayson      12m
+
+$ ax ssh sample-task -- sh -c "..."   # inside the gVisor sandbox
+ENVIRONMENT=lab4
+Linux actor 4.19.0-gvisor #1 SMP Sun Jan 10 15:06:54 PST 2016 aarch64 GNU/Linux
+uid=0(root) gid=0(root) groups=0(root)
+Mon Dec 14 23:04:56 UTC 2026
+counter=15
+total 1
+drwxrwxrwx 3 1000 1000 100 Dec 14 23:04 .
+drwxr-xr-x 1 root root 120 Dec 14 23:04 ..
+drwxr-xr-x 2 1000 1000  60 Dec 14 23:04 .ax
+-rw-r--r-- 1 1000 1000   3 Dec 14 23:05 counter
+-rw-r--r-- 1 1000 1000  29 Dec 14 23:04 started-at
+[    0.000000] Starting gVisor...
+[    0.501270] Constructing home...
+[    0.989373] Creating cloned children...
+--- task spec from the metadata server:
+
+$ ax ssh sample-task -- cat /workspace/counter   # before suspend
+22
+$ ax suspend task sample-task
+task.ax.io/sample-task suspended
+sample-task   default    Suspended   sample-task   2m
+# ... 30 s suspended: the actor is a snapshot, no pod is running it
+$ ax resume task sample-task
+task.ax.io/sample-task resumed
+sample-task   default    Running   sample-task   3m
+$ ax ssh sample-task -- cat /workspace/counter   # right after resume
+1
+$ ax ssh sample-task -- cat /workspace/counter   # 5 s later
+6
+
+# Does /workspace survive suspend/resume?
+$ ax ssh sample-task -- sh -c "echo written-before-suspend > /workspace/marker; cat /workspace/started-at"
+Mon Dec 14 23:05:56 UTC 2026
+$ ax suspend task sample-task && ax resume task sample-task
+$ ax ssh sample-task -- sh -c "cat /workspace/marker; cat /workspace/started-at"
+written-before-suspend
+Mon Dec 14 23:06:11 UTC 2026
