@@ -14,6 +14,9 @@ metadata:
   labels: {app: ate-controller}
 spec:
   replicas: 1
+  # Recreate: switching the image replaces the pod instead of keeping
+  # the old ReplicaSet alive next to a new one that never gets Ready.
+  strategy: {type: Recreate}
   selector:
     matchLabels: {app: ate-controller}
   template:

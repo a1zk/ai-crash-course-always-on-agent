@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Homework stack: OrbStack k8s + ate-controller scenario + read-only k8s/gh MCP
 # + x-ray memory (Ollama embeddings) + alwayson.
-# Usage: ./scripts/run-hw.sh up|down|status
+# Usage: ./scripts/run-hw.sh up|down|status|fix|break
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -88,9 +88,15 @@ down() {
   kubectl --kubeconfig "$KCFG" delete -f hw/ate-controller.yaml --ignore-not-found || true
 }
 
+IMG=ghcr.io/agent-substrate/substrate/atecontroller
+
+# Apply the tag the agent found (v1.0.1) / put the broken one back (v0.4.1).
+fix()   { kubectl --kubeconfig "$KCFG" -n ate-system set image deploy/ate-controller ate-controller="$IMG:${TAG:-v1.0.1}"; sleep 20; status; }
+break_() { kubectl --kubeconfig "$KCFG" apply -f hw/ate-controller.yaml; sleep 10; status; }
+
 status() {
   kubectl --kubeconfig "$KCFG" -n ate-system get pods || true
   pgrep -fl 'bin/alwayson|kubernetes-mcp-server|xray graph|ollama serve' || echo "nothing running"
 }
 
-"${1:-status}"
+case "${1:-status}" in break) break_ ;; *) "${1:-status}" ;; esac

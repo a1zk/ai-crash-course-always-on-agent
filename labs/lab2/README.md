@@ -81,6 +81,8 @@ gh auth login                        # токен для GitHub MCP
 brew install ollama                  # embeddings для x-ray
 ./scripts/run-hw.sh up               # kubeconfig, сценарій, k8s MCP, x-ray, build, alwayson
 open http://localhost:8091/          # UI + чат
+./scripts/run-hw.sh fix               # поставити тег, знайдений агентом (v1.0.1)
+./scripts/run-hw.sh break             # повернути зламаний v0.4.1
 ./scripts/run-hw.sh status | down
 ```
 
@@ -143,6 +145,8 @@ Normal  Pulled  Successfully pulled image "ghcr.io/agent-substrate/substrate/ate
 {"level":"INFO","msg":"atecontroller starting","version":"v1.0.1"}
 {"level":"ERROR","msg":"invalid flag","err":"--dns-egress-policy is required"}
 ```
+
+У сценарії стоїть `strategy: Recreate`. Інакше старий ReplicaSet лишався б поруч із новим, бо жоден под не стає Ready, і в кластері висіли б одночасно `ImagePullBackOff` (`v0.4.1`) і `Error` (`v1.0.1`).
 
 Проблему з образом вирішено. Подальший `CrashLoopBackOff` очікуваний: у спрощеному маніфесті немає конфігурації повної інсталяції substrate (`--dns-egress-policy`, CRD тощо). Повну інсталяцію розгортаємо в лабі 4 (abox).
 
