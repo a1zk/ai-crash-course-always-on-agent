@@ -13,6 +13,8 @@ EMBED=http://127.0.0.1:11434
 EMBED_MODEL=nomic-embed-text
 MAP=trial-triage-services
 mkdir -p .local
+# Optional local secrets (git-ignored): GEMINI_API_KEY=...
+[ -f .env ] && set -a && . ./.env && set +a
 
 xray_up() {
   # x-ray binary (static build, no CGO needed for serve-snapshots / servicemap).
