@@ -166,6 +166,7 @@ Normal  Pulled  Successfully pulled image "ghcr.io/agent-substrate/substrate/ate
 | `--mcp-allow-tools='github=list_releases,get_latest_release,get_release_by_tag,list_tags,get_tag,get_file_contents,search_code,search_repositories,list_commits'` | 27 → 9 GitHub-інструментів, промпт ~23k → ~15k токенів (заразом і менше прав у моделі) |
 | `--reflection-timeout=10m --reflection-call-timeout=3m` | більше часу на прохід, в якому модель робить багато ходів |
 | `--reflection-model=gemini-3-flash-preview` (змінна `REFLECTION_MODEL`) | модель з нижчою затримкою (хід 2–4 с замість 30–70 с), яка не перевантажена |
+| `--model-limit='gemini-3-flash-preview=rpm:30,tpm:1000000,tph:5000000,tpd:20000000'` | чат упирався у вбудований ліміт alwayson `tpm:200000` (`model cap reached`): один хід чату з k8s-інструментами займає ~60k токенів. Реальна вартість ~$0.10/день |
 
 Результат: прохід за 12 с, запис у пам'ять x-ray і стан у банері:
 
