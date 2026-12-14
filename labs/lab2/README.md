@@ -186,7 +186,7 @@ WRN decision model=models/gemini-decision-1 verdict=critical probability=0.777 s
 
 | | |
 |---|---|
-| ![UI](screenshots/01-ui-events.png) | Події: Warning `ate-controller` |
+| ![UI](screenshots/01-ui-events.png) | Банер reflection, граф сервісів з x-ray, issue `iss-2` (critical) |
 | ![chat](screenshots/02-chat-tools.png) | Чат: виклики `k8s_*` / `github_*` і відповідь |
-| ![logs](screenshots/03-logs-mcp.png) | Лог: підключені k8s і github MCP |
-| ![fixed](screenshots/04-fixed-image.png) | `kubectl`: образ `v1.0.1` завантажено |
+| ![logs](screenshots/03-logs-mcp.png) | Лог: підключені xray, k8s і github MCP; `reflection pass done` |
+| ![fixed](screenshots/04-fixed-image.png) | `kubectl`: `v0.4.1` → `manifest unknown`; після `run-hw.sh fix` один под на `v1.0.1`, образ завантажено (`CrashLoopBackOff`: конфігурація, див. п. 6) |
