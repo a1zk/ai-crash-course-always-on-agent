@@ -1,0 +1,44 @@
+[
+  {
+    "name": "ate-controller",
+    "kind": "service",
+    "text": "Agent Substrate controller (atecontroller). Reconciles sandboxes, worker pools and harnesses for agents. Image ghcr.io/agent-substrate/substrate/atecontroller. Runs as Deployment ate-controller in namespace ate-system.",
+    "attrs": {"namespace": "ate-system", "team": "platform", "domain": "agent-runtime", "tier": "1", "blast_radius": "0.75"},
+    "links": [{"rel": "calls", "to": "ate-api-server"}, {"rel": "calls", "to": "kube-dns"}]
+  },
+  {
+    "name": "ate-api-server",
+    "kind": "service",
+    "text": "Agent Substrate API server. Front door for sandbox and actor requests; depends on ate-controller to materialise sandboxes. Namespace ate-system.",
+    "attrs": {"namespace": "ate-system", "team": "platform", "domain": "agent-runtime", "tier": "1", "blast_radius": "0.85"},
+    "links": [{"rel": "calls", "to": "ate-idp-server"}, {"rel": "calls", "to": "kube-dns"}]
+  },
+  {
+    "name": "atelet",
+    "kind": "service",
+    "text": "Agent Substrate node agent (atelet), a DaemonSet that runs gVisor sandboxes on each node and snapshots idle agents. Namespace ate-system.",
+    "attrs": {"namespace": "ate-system", "team": "platform", "domain": "agent-runtime", "tier": "1", "blast_radius": "0.6"},
+    "links": [{"rel": "calls", "to": "ate-api-server"}]
+  },
+  {
+    "name": "ate-idp-server",
+    "kind": "service",
+    "text": "Agent Substrate identity provider that issues workload identities to sandboxes. Namespace ate-system.",
+    "attrs": {"namespace": "ate-system", "team": "platform", "domain": "identity", "tier": "2", "blast_radius": "0.4"},
+    "links": []
+  },
+  {
+    "name": "ls-localstack",
+    "kind": "service",
+    "text": "LocalStack, local AWS emulator used for development. Deployment ls-localstack in namespace default.",
+    "attrs": {"namespace": "default", "team": "dev", "domain": "dev-tools", "tier": "3", "blast_radius": "0.1"},
+    "links": []
+  },
+  {
+    "name": "kube-dns",
+    "kind": "service",
+    "text": "CoreDNS cluster DNS. Deployment coredns in namespace kube-system. Every service resolves names through it.",
+    "attrs": {"namespace": "kube-system", "team": "platform", "domain": "networking", "tier": "0", "blast_radius": "0.9"},
+    "links": []
+  }
+]

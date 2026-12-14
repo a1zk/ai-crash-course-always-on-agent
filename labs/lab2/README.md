@@ -18,6 +18,9 @@
 | LLM | Gemini (`GEMINI_API_KEY`), чат: `gemini-3-flash-preview` |
 | k8s MCP | [`kubernetes-mcp-server`](https://github.com/containers/kubernetes-mcp-server), `read_only = true`, `127.0.0.1:8085` |
 | GitHub MCP | [`github-mcp-server`](https://github.com/github/github-mcp-server) `stdio --read-only` у Docker (OrbStack), токен з `gh auth token` |
+| Пам'ять | [x-ray](https://github.com/triageagent-dev/x-ray) `graph serve-snapshots`, `127.0.0.1:8084`, нотатки (map `session`) у SQLite |
+| Embeddings | Ollama + `nomic-embed-text` (x-ray сам обрізає до 256 dims) |
+| Каталог сервісів | [`hw/trial-triage-services.json`](../../hw/trial-triage-services.json) → map `trial-triage-services` (`xray graph servicemap`) |
 
 Безпека:
 - агент і k8s MCP отримують **окремий kubeconfig лише з контекстом `orbstack`**, а не `~/.kube/config` з робочими кластерами;
@@ -35,7 +38,31 @@ $ kubectl -n ate-system get events --field-selector type=Warning
 Failed to pull image "ghcr.io/agent-substrate/substrate/atecontroller:v0.4.1": ... manifest unknown
 ```
 
-## 3. Зміна в коді агента: `--github-allow-owners`
+## 3. x-ray: каталог сервісів і пам'ять агента
+
+Каталог [`hw/trial-triage-services.json`](../../hw/trial-triage-services.json) описує компоненти substrate (`ate-controller`, `ate-api-server`, `atelet`, `ate-idp-server`) і те, що реально запущено в кластері (`ls-localstack`, `kube-dns`). Для кожного вказано namespace, team, tier, `blast_radius` і залежності.
+
+```bash
+xray graph servicemap -in hw/trial-triage-services.json -label trial-triage-services \
+  -snapshot-dir .local/xray-maps -embedding-endpoint http://127.0.0.1:11434 -embedding-model nomic-embed-text
+xray graph serve-snapshots -snapshot-dir .local/xray-maps -writable -store-path .local/xray.db \
+  -memory-map session -addr 127.0.0.1:8084 -embedding-endpoint http://127.0.0.1:11434 -embedding-model nomic-embed-text
+```
+
+**Граблі:** фільтр `kind` у `search_graph` чутливий до регістру. alwayson шукає `kind=service`, тож у каталозі має бути `"kind": "service"`. З `"Service"` x-ray відповідає `this map holds no service node (it has Service=6)`, і alwayson відкидає події як шум (`service not found, dropping as noise`). Після перезбирання snapshot x-ray треба перезапустити, бо він тримає стару версію в пам'яті.
+
+Результат пайплайну (подія → сервіс → issue → пам'ять):
+
+```
+INF issue remembered blast=0.75 issue.id=iss-1 new=true service=ate-controller severity=critical
+WRN critical issue announce=true issue.id=iss-1 reason=BackOff service=ate-controller
+
+$ recall {"query":"ate-controller"}      # x-ray MCP
+issue iss-2 | Issue iss-2 for service ate-controller reason Failed on Pod ate-system/ate-controller-65678f5ddf-llzzn.
+issue iss-1 | Issue iss-1 for service ate-controller reason BackOff on Pod ate-system/ate-controller-5b8d74b47b-zpt5t.
+```
+
+## 3.1. Зміна в коді агента: `--github-allow-owners`
 
 В alwayson MCP-gateway дозволяв GitHub-виклики лише для організації `triageagent-dev` (`cmd/alwayson/main.go`, `AllowOwners: []string{"triageagent-dev"}`). Тому будь-який запит до `agent-substrate/substrate` агент відхиляв (`github owner "agent-substrate" is not allowed`) і не міг завершити завдання.
 
@@ -51,7 +78,8 @@ Failed to pull image "ghcr.io/agent-substrate/substrate/atecontroller:v0.4.1": .
 ```bash
 export GEMINI_API_KEY=...            # https://aistudio.google.com/apikey
 gh auth login                        # токен для GitHub MCP
-./scripts/run-hw.sh up               # kubeconfig, сценарій, k8s MCP, build, alwayson
+brew install ollama                  # embeddings для x-ray
+./scripts/run-hw.sh up               # kubeconfig, сценарій, k8s MCP, x-ray, build, alwayson
 open http://localhost:8091/          # UI + чат
 ./scripts/run-hw.sh status | down
 ```
@@ -61,6 +89,8 @@ open http://localhost:8091/          # UI + чат
 ```bash
 ./bin/alwayson --kubeconfig .local/kubeconfig-orbstack --context orbstack \
   --gemini --mcp-listen 127.0.0.1:8091 \
+  --mcp-server=xray=http://127.0.0.1:8084/mcp --xray-map=trial-triage-services \
+  --reflection-prompt-seed=docs/reflection-system-prompt.md --chat-prompt-seed=docs/chat-system-prompt.md \
   --mcp-server=k8s=http://127.0.0.1:8085/mcp \
   --mcp-server='github=cmd:docker run -i --rm -e GITHUB_PERSONAL_ACCESS_TOKEN ghcr.io/github/github-mcp-server stdio --read-only' \
   --github-allow-owners=triageagent-dev,agent-substrate

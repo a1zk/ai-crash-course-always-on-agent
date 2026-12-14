@@ -4,7 +4,7 @@
 
 | Лабораторна | Що зроблено | Статус |
 |---|---|---|
-| [№2](labs/lab2/README.md) | alwayson на локальному OrbStack k8s, read-only k8s + GitHub MCP, фікс `--github-allow-owners`, агент знайшов коректний образ `atecontroller:v1.0.1` | ✅ |
+| [№2](labs/lab2/README.md) | alwayson на локальному OrbStack k8s, x-ray пам'ять + каталог сервісів, read-only k8s + GitHub MCP, фікс `--github-allow-owners`, агент знайшов коректний образ `atecontroller:v1.0.1` | ✅ |
 | №4 | abox: доступ агента до x-ray і k8s/gh MCP, AX / AX Studio, sample sandbox | ⏳ |
 | №5 | Демо Temporal workflow | ⏳ |
 
