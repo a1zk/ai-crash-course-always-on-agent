@@ -6,7 +6,7 @@
 |---|---|---|
 | [№2](labs/lab2/README.md) | alwayson на локальному OrbStack k8s, x-ray пам'ять + каталог сервісів, read-only k8s + GitHub MCP, фікс `--github-allow-owners`, агент знайшов коректний образ `atecontroller:v1.0.1` | ✅ |
 | [№4](labs/lab4/README.md) | abox (Kind): x-ray token/tenant + каталог + Rosetta, gh через власний образ (`--github-allow-owners`, CA bundle), AX Studio, gVisor sample sandbox, suspend/resume | ✅ |
-| №5 | Демо Temporal workflow | ⏳ |
+| [№5](labs/lab5/README.md) | Temporal-демо abox у Codespace (leader + spots в AX, Matrix, ego), Claude → Gemini, `make demo` / `demo-fix`, вибір workflow | ✅ |
 
 ## Структура
 
