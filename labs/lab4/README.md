@@ -151,7 +151,8 @@ counter: 22 before suspend -> 1 after resume
 Висновки:
 - кожен task — окремий **gVisor**-sandbox (`4.19.0-gvisor`, `Starting gVisor...` у `dmesg`) на worker із `WorkerPool`;
 - `suspend` / `resume` в AX **зберігає `/workspace`**, але **не стан процесу**. Runner надсилає команді `SIGTERM` і після resume запускає її знову, тому лічильник почався з 1, а `marker` лишився. Довгоживучий агент на AX має тримати стан у workspace або в зовнішній пам'яті (x-ray), а не в RAM;
-- `debug: true` вмикає guest services, без них `ax ssh` відмовляє.
+- `debug: true` вмикає guest services, без них `ax ssh` відмовляє;
+- **Task `alwayson` в AX показує `Running`, але сам агент у ньому не працює**: `fork/exec /entrypoint.sh: exec format error` (видно в AX Studio). Образ задачі `ghcr.io/triageagent-dev/alwayson@sha256:d351…` зібраний лише під **linux/amd64** (`make alwayson-publish` збирає з `--platform linux/amd64`), а Kind-ноди на Apple Silicon **arm64**. Deployment із тим самим образом запускається, бо звичайний контейнер на ноді виконує amd64 через емуляцію хоста. А gVisor-sandbox має власне ядро, і binfmt/Rosetta хоста туди не доходять. `Running` означає, що живий runner AX (PID 1), а не команда. Фікс — multi-arch образ у реєстрі: atelet тягне образ сам, тож `kind load` тут не допомагає;
 
 ## 5. Як відтворити
 
@@ -176,6 +177,6 @@ ax --context kind-abox resume task sample-task
 
 | | |
 |---|---|
-| ![studio](screenshots/01-ax-studio.png) | AX Studio: tasks `alwayson` і `sample-task` |
-| ![alwayson](screenshots/02-alwayson-abox.png) | UI alwayson в abox: банер reflection, граф із каталогу x-ray |
+| ![studio](screenshots/01-ax-studio.png) | AX Studio, task `alwayson`: sandbox на `kind-abox`, egress allowlist (5 сайтів, решта заблокована), ключі додаються поза sandbox; помилка `exec format error` (amd64-образ в arm64 gVisor) |
+| ![alwayson](screenshots/02-alwayson-abox.png) | UI alwayson в abox: граф із каталогу x-ray, issue з рішенням `gemini-decision-1` |
 | ![chat](screenshots/03-chat-abox.png) | Чат: `k8s_*` + `gh_get_latest_release` для `agent-substrate/substrate` |
