@@ -179,4 +179,5 @@ ax --context kind-abox resume task sample-task
 |---|---|
 | ![studio](screenshots/01-ax-studio.png) | AX Studio, task `alwayson`: sandbox на `kind-abox`, egress allowlist (5 сайтів, решта заблокована), ключі додаються поза sandbox; помилка `exec format error` (amd64-образ в arm64 gVisor) |
 | ![alwayson](screenshots/02-alwayson-abox.png) | UI alwayson в abox: граф із каталогу x-ray, issue з рішенням `gemini-decision-1` |
-| ![chat](screenshots/03-chat-abox.png) | Чат: `k8s_*` + `gh_get_latest_release` для `agent-substrate/substrate` |
+| ![chat-1](screenshots/03-1-chat-abox.png) | Чат (`gemini-3.5-flash`): промпт і виклик `k8s_pods_get` у процесі |
+| ![chat-2](screenshots/03-2-chat-abox.png) | Відповідь: `ate-controller` на `v1.0.1` = останній стабільний реліз `agent-substrate/substrate` (`k8s_pods_list_in_namespace` → `k8s_pods_get` → `gh_get_latest_release`) |
